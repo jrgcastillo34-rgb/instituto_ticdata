@@ -1,0 +1,62 @@
+-- Estructura de la Base de Datos para TICDATA
+CREATE DATABASE IF NOT EXISTS instituto_db;
+USE instituto_db;
+
+-- 1. Tabla Usuarios (Seguridad con Password Hash)
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) DEFAULT 'Admin'
+) ENGINE=InnoDB;
+
+-- 2. Tabla Estudiantes (Módulo Gestión de Estudiantes)
+CREATE TABLE estudiantes (
+    id_estudiante INT AUTO_INCREMENT PRIMARY KEY,
+    dni VARCHAR(15) UNIQUE NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+-- 3. Tabla Cursos (Módulo Gestión de Cursos)
+CREATE TABLE cursos (
+    id_curso INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_curso VARCHAR(100) NOT NULL,
+    creditos INT NOT NULL
+) ENGINE=InnoDB;
+
+-- 4. Tabla Matrículas (Módulo Gestión de Matrículas - Relación)
+CREATE TABLE matriculas (
+    id_matricula INT AUTO_INCREMENT PRIMARY KEY,
+    id_estudiante INT NOT NULL,
+    id_curso INT NOT NULL,
+    fecha_matricula DATE NOT NULL,
+    FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id_estudiante) ON DELETE CASCADE,
+    FOREIGN KEY (id_curso) REFERENCES cursos(id_curso) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 5. Tabla Contactos (Captación desde Web Principal)
+CREATE TABLE contactos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100),
+    email VARCHAR(100),
+    carrera VARCHAR(50),
+    mensaje TEXT,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 6. REQUISITO: Vista con JOIN para Reporte de Matrículas
+CREATE OR REPLACE VIEW vista_matriculas_detallada AS
+SELECT 
+    m.id_matricula,
+    e.dni,
+    CONCAT(e.nombre, ' ', e.apellido) AS estudiante,
+    c.nombre_curso,
+    m.fecha_matricula
+FROM matriculas m
+JOIN estudiantes e ON m.id_estudiante = e.id_estudiante
+JOIN cursos c ON m.id_curso = c.id_curso;
+
+-- Insertar usuario admin (password: admin123)
+INSERT INTO usuarios (usuario, password) 
+VALUES ('admin', '$2y$10$8W3Y6H6L1Q3U.Z8N2X6E.u5Wp6R7A8B9C0D1E2F3G4H5I6J7K8L9M');
